@@ -371,7 +371,11 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: top center;
+      /* The crop is anchored on the face (which sits in the
+         upper-middle of the portrait), so the whole face —
+         hair to chin — stays in frame at every screen size
+         instead of the lower half being cropped away */
+      object-position: center 18%;
       filter: grayscale(1) contrast(1.06);
     }
 
@@ -989,6 +993,98 @@
       font-weight: 700;
     }
 
+    /* ============ 7C. BLOG ============
+       The Blog page: four written posts in a two-column
+       grid of dark panels, styled like the skill cards —
+       thin border, small lime number, the post's date in
+       muted text, then the title. Every card shows the
+       opening of its post; a "Read the full post" button
+       opens the rest of the writing right inside the card
+       (the button is wired in the small script at the end
+       of the blog section's markup). On phones the cards
+       stack in one column. A link under the grid leads to
+       the same posts on the WordPress blog. */
+    .blog-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .blog-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 30px;
+      transition: border-color 0.4s var(--ease-premium);
+    }
+
+    .blog-card:hover { border-color: rgba(205, 241, 56, 0.45); }
+
+    .blog-card .blog-num {
+      display: block;
+      font-family: var(--display);
+      font-size: 16px;
+      letter-spacing: 0.05em;
+      color: var(--lime);
+      margin-bottom: 10px;
+    }
+
+    .blog-card .blog-date {
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+
+    .blog-card h3 {
+      margin: 0 0 14px;
+      font-size: 23px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .blog-card p {
+      margin: 0 0 16px;
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+
+    .blog-card p strong { color: var(--ink); font-weight: 600; }
+
+    /* The rest of the post, hidden until its button opens it */
+    .blog-more { display: none; }
+    .blog-card.open .blog-more { display: block; }
+
+    .blog-toggle {
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--lime);
+      cursor: pointer;
+    }
+
+    .blog-toggle:hover { text-decoration: underline; }
+
+    /* The line under the grid, linking to the WordPress blog */
+    .blog-elsewhere {
+      margin: 30px 0 0;
+      font-size: 16.5px;
+      color: var(--muted);
+    }
+
+    .blog-elsewhere a { color: var(--lime); font-weight: 700; text-decoration: none; }
+    .blog-elsewhere a:hover { text-decoration: underline; }
+
+    @media (max-width: 760px) {
+      .blog-grid { grid-template-columns: 1fr; }
+    }
+
     /* ============ 8. CLOSING STATEMENT ============
        A full-width lime band before the contact section,
        with the tagline set in very large condensed type —
@@ -1266,25 +1362,64 @@
 
     .btn.is-magnetic:hover { transform: none; }
 
-    /* Custom cursor: a small lime dot that trails the mouse
-       (desktop only — JavaScript creates it and adds the
-       cursor-on class to the body). The native cursor is
-       hidden only while this is active */
-    #cursorDot {
+    /* Custom cursor — FULL SPEED, zero lag.
+       A small lime dot with a thin ring sits exactly on
+       the pointer. There is deliberately NO trailing,
+       smoothing or easing: an earlier version lagged
+       behind the mouse and felt slow, so this one is
+       written straight onto the elements by the cursor
+       script (one requestAnimationFrame per pointer move,
+       transform only — the compositor moves it, the main
+       thread and layout never get involved, so the page
+       stays exactly as fast as without it).
+       The native cursor is hidden only while this script
+       is running (it adds .has-cursor to <html>), and
+       only on devices with a real mouse: touch screens
+       and reduced-motion visitors never see any of this. */
+    .cursor-dot,
+    .cursor-ring {
       position: fixed;
-      top: 0;
       left: 0;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--lime);
-      z-index: 1500;
+      top: 0;
+      z-index: 3000;
       pointer-events: none;
-      opacity: 0;
+      border-radius: 50%;
+      opacity: 0;              /* shown by the script on first move */
+      will-change: transform;
     }
 
-    body.cursor-on { cursor: none; }
-    body.cursor-on a, body.cursor-on button { cursor: none; }
+    .cursor-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--lime);
+    }
+
+    .cursor-ring {
+      width: 34px;
+      height: 34px;
+      border: 1.5px solid rgba(205, 241, 56, 0.55);
+    }
+
+    /* Over a link or button the ring grows (the script
+       adds .is-hover); while pressing, both shrink a touch */
+    .cursor-ring.is-hover { border-color: rgba(205, 241, 56, 0.95); }
+
+    /* Hide the native cursor only where the custom one
+       replaces it — form fields keep their text cursor,
+       and the script hides the custom cursor over them */
+    html.has-cursor body,
+    html.has-cursor a,
+    html.has-cursor button,
+    html.has-cursor label,
+    html.has-cursor .chat-companion-btn { cursor: none; }
+
+    @media (pointer: coarse) {
+      .cursor-dot, .cursor-ring { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cursor-dot, .cursor-ring { display: none; }
+    }
 
     /* Footer dot-matrix mark, beside the copyright line */
     .footer-brand { display: flex; align-items: center; gap: 14px; }
@@ -1296,7 +1431,7 @@
        taller than their frames, so the GSAP drift never
        exposes an empty edge while scrolling */
     @media (min-width: 761px) {
-      .hero-photo { height: 112%; top: -6%; }
+      .hero-photo { height: 108%; top: -4%; }
       .work-media img { height: 114%; position: relative; top: -7%; }
     }
 
@@ -1336,17 +1471,23 @@
       .hero-photo {
         position: relative;
         width: 100%;
-        height: 340px;
+        /* Tall enough for the portrait's full face and
+           shoulders: at the old 340px the crop plus the
+           bottom fade hid everything below the eyes */
+        height: min(118vw, 440px);
         order: 0;
         margin-bottom: 36px;
       }
       .hero-photo::after {
-        background: linear-gradient(to top, var(--bg) 0%, rgba(10, 10, 10, 0) 30%);
+        /* The fade now only softens the very bottom edge,
+           well below the chin, instead of washing over the
+           lower half of the face */
+        background: linear-gradient(to top, var(--bg) 0%, rgba(10, 10, 10, 0) 16%);
       }
       .hero-bottom { grid-template-columns: 1fr; gap: 24px; }
 
       .about-layout { grid-template-columns: 1fr; gap: 28px; }
-      .about-photo img { max-height: 340px; }
+      .about-photo img { max-height: 440px; }
       .about-cols { columns: 1; }
       .info-grid, .skills-grid { grid-template-columns: 1fr; }
       .stats { grid-template-columns: 1fr; gap: 36px; margin-top: 48px; }
@@ -1369,18 +1510,27 @@
     }
 
     /* ============ 12. AI ASSISTANT CHAT ============
-       Ali's mini cartoon avatar lives on the page as a
-       little companion. On desktop it wanders along the
-       right edge of the page — drifting up and down as
-       the visitor scrolls, leaning toward the cursor,
-       bobbing and waving now and then. Hovering it makes
-       it pop up with a lime glow, a "Chat with me!" bubble
-       and a wave. Clicking the mini opens the chat panel.
-       On touch screens and narrow windows it never
-       wanders: it waits as a small fixed button in the
-       bottom-right corner, clear of the page's text and
-       buttons (see the touch block at the end of this
-       section). The panel uses
+       Ali's mini cartoon avatar waits as a small fixed
+       button in the bottom-right corner of the page, on
+       every screen size. On desktop it MOVES: every few
+       seconds it glides a short way around its corner
+       (up the right edge, a little to the left, back
+       home), leans into the direction it travels, bobs
+       gently and waves when hovered. The movement is
+       built to cost nothing: the roaming script only
+       writes a transform on this wrapper every few
+       seconds and a CSS transition on the compositor
+       does the gliding — no per-frame JavaScript, no
+       layout work, so the page's speed is untouched.
+       It pauses while the chat is open, while it is
+       hovered, and while the tab is hidden; touch
+       screens and reduced-motion visitors get the mini
+       sitting still in its corner. Clicking the mini
+       opens the chat panel. On
+       touch screens and narrow windows it shrinks to a
+       smaller size in the same corner, clear of the page's
+       text and buttons (see the touch block at the end of
+       this section). The panel uses
        the site's colours (near-black background,
        off-white text, one lime accent) and the one
        Premium easing curve. The behaviour lives in the
@@ -1396,25 +1546,18 @@
       bottom: 18px;
       z-index: 890;               /* above the page, below the chat panel and the preloader */
       pointer-events: none;
-      transition: opacity 0.35s var(--ease-premium), visibility 0.35s;
+      /* The transform transition is what the roaming
+         script rides on: it sets a new destination every
+         few seconds and this transition glides the mini
+         there on the compositor thread */
+      transition: transform 1.6s var(--ease-premium),
+                  opacity 0.35s var(--ease-premium), visibility 0.35s;
+      will-change: transform;
     }
-    /* While wandering, JavaScript moves the wrapper with
-       a transform, so the corner anchors are turned off */
-    .chat-companion.wandering { right: auto; bottom: auto; left: 0; top: 0; will-change: transform; }
-    /* The mini always stays on top of the page's sections.
-       (It used to slip behind them now and then as a layer
-       trick, but while it was back there the sections sat
-       on top of it, so the mouse could never reach it —
-       hovering and clicking it did nothing at all. That is
-       why the hover felt broken, so the trick is gone.) */
-    .chat-companion.behind { z-index: 890; }
-    /* While the chat is open and the mini is NOT wandering
-       (touch screens, reduced motion), it politely fades
-       away — the panel has its own close button. When it
-       IS wandering, it stays visible and docks beside
-       the panel instead (the script handles that). */
+    /* While the chat is open, the mini politely fades
+       away — the panel has its own close button, and
+       closing the panel brings the mini back. */
     .chat-companion.is-open { opacity: 0; visibility: hidden; }
-    .chat-companion.wandering.is-open { opacity: 1; visibility: visible; }
 
     .chat-companion-btn {
       position: relative;
@@ -1440,9 +1583,14 @@
       transform: translateY(-6px) scale(1.13);
       outline: none;
     }
-    /* This middle layer is the one JavaScript tilts
-       toward the visitor's cursor */
-    .chat-companion-tilt { display: block; will-change: transform; }
+    /* Middle layer between the button and the figure:
+       the roaming script leans the mini a few degrees
+       toward wherever it is gliding, so the movement
+       reads as walking/leaning, not sliding */
+    .chat-companion-tilt {
+      display: block;
+      transition: transform 0.6s var(--ease-premium);
+    }
     /* The figure itself bobs gently up and down */
     .chat-companion-figure {
       display: block;
@@ -1729,30 +1877,22 @@
       .chat-row, .chat-typing span, .chat-companion-figure { animation: none; }
     }
 
-    /* Touch screens and narrow windows — the same test
-       the script uses to keep the wandering desktop-only:
-       here the mini never roams. It shrinks to a small
-       fixed button tucked into the bottom-right corner
-       with safe-area-aware offsets, so it stays clear of
-       the hero paragraph and the hero buttons, and its
-       "Chat" label sits inside the button's own footprint
-       instead of hanging below it onto page content. The
-       wrapper keeps pointer-events off (set above), so
-       only the mini itself is clickable. The !important
-       transforms also cancel any wandering position the
-       script may have left inline if the window was
-       resized from desktop size down to here. */
+    /* Touch screens and narrow windows: the mini shrinks
+       to a small fixed button tucked into the bottom-right
+       corner with safe-area-aware offsets, so it stays
+       clear of the hero paragraph and the hero buttons,
+       and its "Chat" label sits inside the button's own
+       footprint instead of hanging below it onto page
+       content. The wrapper keeps pointer-events off (set
+       above), so only the mini itself is clickable. */
     @media (pointer: coarse), (max-width: 820px) {
-      .chat-companion,
-      .chat-companion.wandering {
+      .chat-companion {
         left: auto;
         top: auto;
         right: max(14px, env(safe-area-inset-right, 0px));
         bottom: max(14px, env(safe-area-inset-bottom, 0px));
         transform: none !important;
       }
-      /* The behind/in-front game is desktop-only too */
-      .chat-companion.behind { z-index: 890; }
       .chat-companion-tilt { transform: none !important; }
       /* A much smaller figure than on desktop */
       .chat-companion-figure { width: 46px; }
@@ -1777,6 +1917,13 @@
 </head>
 
 <body>
+
+  <!-- Custom cursor: a lime dot + ring that the cursor
+       script moves at full pointer speed (see the script
+       near the end of the page). Decorative only — hidden
+       on touch screens and for reduced-motion visitors -->
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
 
   <!-- ================= PRELOADER =================
        A black screen shown for under a second while the page
@@ -1808,6 +1955,7 @@
         <li><a href="#about">About</a></li>
         <li><a href="#skills">Skills</a></li>
         <li><a href="#work">My Work</a></li>
+        <li><a href="#blog">Blog</a></li>
         <li><a class="nav-cta" href="#contact">Contact</a></li>
       </ul>
       <!-- The hopping lime dot that follows the hovered / active nav link (script-driven) -->
@@ -2194,6 +2342,93 @@
       </figure>
     </section>
 
+    <!-- ================= 06 BLOG =================
+         The Blog page: four posts, written out in full.
+         Each card shows the post's opening; the "Read the
+         full post" button opens the rest of the writing
+         inside the card (wired by the small script just
+         after this section). The same posts also live on
+         the WordPress blog, linked under the grid. -->
+    <section class="section" id="blog">
+      <div class="reveal">
+        <p class="section-label"><span class="label-mark"></span><span class="label-num">06</span><span>Blog</span></p>
+        <h2>Blog</h2>
+        <p class="section-intro">Notes on what I'm building and learning — web development, WordPress, and working with AI tools.</p>
+      </div>
+
+      <div class="blog-grid">
+
+        <article class="blog-card reveal">
+          <span class="blog-num">01</span>
+          <p class="blog-date">3 December 2026</p>
+          <h3>How I Built This Blog with WordPress</h3>
+          <p>When I started learning web development, everyone told me the same thing: the fastest way to learn is to build real things. So alongside this portfolio, I built my own blog on <strong>WordPress</strong> — set up entirely by myself, step by step.</p>
+          <div class="blog-more">
+            <p>I chose WordPress because so much of my client work is WordPress websites, and I wanted to know the tool from the inside: installing it, picking and customising a theme, and shaping the pages myself. I matched the blog's look to this portfolio — the same near-black background, the same lime accent, Anton for headings and Archivo for body text — and set my dotted AH logo as the site icon and the header logo, so both sites feel like one brand.</p>
+            <p>The blog has an About page that says who I am and what I do, and the first posts are already published there. Building it taught me things no tutorial had: how themes really control a page, how much small design choices matter, and how a site only feels finished when every page agrees with the others. You can visit it at <a href="https://alihammad-blog.rf.gd" target="_blank" rel="noopener">alihammad-blog.rf.gd</a>.</p>
+          </div>
+          <button class="blog-toggle" type="button" aria-expanded="false">Read the full post →</button>
+        </article>
+
+        <article class="blog-card reveal">
+          <span class="blog-num">02</span>
+          <p class="blog-date">3 December 2026</p>
+          <h3>What I'm Learning in Web Development Right Now</h3>
+          <p>I'm a 7th-semester Computer Science student at KFUEIT, and this year I stopped only studying web development and started <strong>practising it every week</strong> — in courses, in client-style projects, and on my own builds.</p>
+          <div class="blog-more">
+            <p>The core is HTML, CSS and JavaScript, learned properly instead of copied: this portfolio, my FitTrack fitness app and my Lead Tracker are all hand-built with them, so every layout problem I hit becomes a lesson. On top of that I'm doing the Bano Qabil Web Development course, where my class project work runs on WordPress, and the Digital Muzaffargarh 2.0 course, which adds Elementor, WooCommerce and AI digital skills.</p>
+            <p>WordPress is the other half of my learning, because it's what my Fiverr clients ask for: themes, Elementor page building, WooCommerce shops, and keeping a site updated without breaking it. My rule for all of it is simple — I don't move on from a topic until I can explain how it works and rebuild it without help.</p>
+          </div>
+          <button class="blog-toggle" type="button" aria-expanded="false">Read the full post →</button>
+        </article>
+
+        <article class="blog-card reveal">
+          <span class="blog-num">03</span>
+          <p class="blog-date">3 December 2026</p>
+          <h3>How AI Tools Help Me Learn Faster</h3>
+          <p>AI tools have changed how I learn. When a piece of code doesn't work, I no longer stay stuck for a day — I ask, I get an explanation, and then I make sure I actually <strong>understand</strong> it before I use it.</p>
+          <div class="blog-more">
+            <p>The way I use AI is deliberate. I ask it to explain concepts in plain words, to show me why an error happened instead of only fixing it, and to quiz me on what I just built. If I can't explain a part of my own website, I treat that part as not learned yet and go back over it. That habit matters to me, because my clients and my teachers both expect me to stand behind my work.</p>
+            <p>AI also helps on the content side of my work: planning posts, drafting scripts, and preparing visuals for projects like Markezo. Used that way — as a teacher and an assistant, not a shortcut — it has genuinely made me faster without making my work any less mine.</p>
+          </div>
+          <button class="blog-toggle" type="button" aria-expanded="false">Read the full post →</button>
+        </article>
+
+        <article class="blog-card reveal">
+          <span class="blog-num">04</span>
+          <p class="blog-date">1 December 2026</p>
+          <h3>Markezo: Putting Muzaffargarh's Shops on the Map</h3>
+          <p>Most small shops in Muzaffargarh have no presence online at all — customers can't find them, see what they sell, or order. <strong>Markezo</strong>, the project I worked on with my Digital Muzaffargarh team, was built to fix exactly that.</p>
+          <div class="blog-more">
+            <p>My role was Graphic Designer and Media Creator: I designed the project's logo, social posts, flyers and videos, and I personally reached out to 58 local businesses and followed up until their listings were complete. 11 real shops are now live on the site, and the project started appearing on Google for "Markezo Muzaffargarh".</p>
+            <p>We presented Markezo at Jewan Academy on 29 November 2026 and submitted the project on 1 December. It was my first time doing real outreach — visiting businesses, explaining the idea, and following up until things were done — and it taught me as much about working with people as any code lesson. You can see it live at <a href="https://shahzaibarshad8688-art.github.io/Markezo-Muzaffargarh/" target="_blank" rel="noopener">the Markezo site</a>.</p>
+          </div>
+          <button class="blog-toggle" type="button" aria-expanded="false">Read the full post →</button>
+        </article>
+
+      </div>
+
+      <p class="blog-elsewhere reveal">These posts also live on my WordPress blog: <a href="https://alihammad-blog.rf.gd" target="_blank" rel="noopener">alihammad-blog.rf.gd →</a></p>
+    </section>
+
+  <script>
+    /* Blog "Read the full post" buttons: each one opens
+       (or closes) the rest of its own post inside its
+       card, and its label says which way it will go next */
+    (function () {
+      "use strict";
+      document.querySelectorAll(".blog-toggle").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var card = btn.closest(".blog-card");
+          if (!card) return;
+          var open = card.classList.toggle("open");
+          btn.setAttribute("aria-expanded", open ? "true" : "false");
+          btn.textContent = open ? "Show less ↑" : "Read the full post →";
+        });
+      });
+    })();
+  </script>
+
     <!-- ================= CLOSING STATEMENT ================= -->
     <section class="statement">
       <div class="statement-inner reveal">
@@ -2201,10 +2436,10 @@
       </div>
     </section>
 
-    <!-- ================= 06 CONTACT ================= -->
+    <!-- ================= 07 CONTACT ================= -->
     <section class="section" id="contact">
       <div class="reveal">
-        <p class="section-label"><span class="label-mark"></span><span class="label-num">06</span><span>Contact</span></p>
+        <p class="section-label"><span class="label-mark"></span><span class="label-num">07</span><span>Contact</span></p>
         <h2>Contact Me</h2>
         <p class="section-intro">Send me a message — it comes straight to my email inbox, and I will reply as soon as I can.</p>
       </div>
@@ -3014,11 +3249,13 @@
            stay fast and light */
         var mm = gsap.matchMedia();
         mm.add("(min-width: 761px)", function () {
-          // Hero: the portrait drifts down slowly while the
+          // Hero: the portrait drifts a little while the
           // text scrolls away at full speed — so the photo
-          // appears to move slower than the page
-          gsap.fromTo(".hero-photo", { y: -34 }, {
-            y: 34,
+          // appears to move slower than the page. The drift
+          // is kept small (±16px) so the portrait never
+          // slides far enough to push the face out of frame
+          gsap.fromTo(".hero-photo", { y: -16 }, {
+            y: 16,
             ease: "none",
             scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true }
           });
@@ -3062,10 +3299,13 @@
         });
       }
 
-      /* ============ 4. MAGNETIC BUTTONS + CUSTOM CURSOR ============
+      /* ============ 4. MAGNETIC BUTTONS ============
          Desktop with a real mouse only — the width and
-         pointer checks keep both completely off phones and
-         touch devices */
+         pointer checks keep this completely off phones and
+         touch devices. (The custom cursor lives in its
+         own small script further down: it tracks the
+         pointer 1:1 with no trailing or smoothing, so it
+         feels full-speed, unlike the old lagging dot) */
       var desktopPointer = window.matchMedia("(pointer: fine)").matches && window.innerWidth >= 900;
 
       if (desktopPointer) {
@@ -3084,38 +3324,6 @@
             moveY((event.clientY - rect.top - rect.height / 2) * 0.35);
           });
           btn.addEventListener("mouseleave", function () { moveX(0); moveY(0); });
-        });
-
-        // Custom cursor: a small lime dot that trails the
-        // mouse with a slight lag (quickTo with a 0.32 s
-        // duration is what makes the lag smooth) and grows
-        // over links and buttons. It fades out when the
-        // mouse leaves the window
-        var cursorDot = document.createElement("div");
-        cursorDot.id = "cursorDot";
-        cursorDot.setAttribute("aria-hidden", "true");
-        document.body.appendChild(cursorDot);
-        document.body.classList.add("cursor-on");
-        gsap.set(cursorDot, { xPercent: -50, yPercent: -50 });
-        var cursorX = gsap.quickTo(cursorDot, "x", { duration: 0.32, ease: PREMIUM });
-        var cursorY = gsap.quickTo(cursorDot, "y", { duration: 0.32, ease: PREMIUM });
-        window.addEventListener("mousemove", function (event) {
-          gsap.to(cursorDot, { opacity: 1, duration: 0.3 });
-          cursorX(event.clientX);
-          cursorY(event.clientY);
-        });
-        document.addEventListener("mouseover", function (event) {
-          if (event.target.closest && event.target.closest("a, button")) {
-            gsap.to(cursorDot, { scale: 2.6, duration: 0.35, ease: PREMIUM });
-          }
-        });
-        document.addEventListener("mouseout", function (event) {
-          if (event.target.closest && event.target.closest("a, button")) {
-            gsap.to(cursorDot, { scale: 1, duration: 0.35, ease: PREMIUM });
-          }
-        });
-        document.documentElement.addEventListener("mouseleave", function () {
-          gsap.to(cursorDot, { opacity: 0, duration: 0.3 });
         });
       }
     })();
@@ -3214,7 +3422,7 @@
             if (entry.isIntersecting && byId[entry.target.id]) setActive(byId[entry.target.id]);
           });
         }, { rootMargin: "-38% 0px -55% 0px" });
-        ["home", "about", "skills", "work", "contact"].forEach(function (id) {
+        ["home", "about", "skills", "work", "blog", "contact"].forEach(function (id) {
           var sec = document.getElementById(id);
           if (sec) observer.observe(sec);
         });
@@ -3237,9 +3445,10 @@
 
   <!-- ================= AI ASSISTANT =================
        Two pieces: the mini avatar companion (a button
-       showing Ali's cartoon mini) and the chat panel it
-       opens. The script below this markup makes the mini
-       wander on desktop and powers the chat answers. -->
+       showing Ali's cartoon mini, fixed in the
+       bottom-right corner) and the chat panel it opens.
+       The script below this markup powers the chat
+       answers. -->
   <div class="chat-companion" id="chatCompanion">
     <button class="chat-companion-btn" id="chatLauncher" type="button" aria-label="Chat with Ali's assistant" aria-expanded="false" aria-controls="chatPanel">
       <span class="chat-companion-tilt" id="chatTilt">
@@ -3290,23 +3499,25 @@
 
   <script>
     /* =====================================================
-       AI ASSISTANT — the wandering mini + the chat
+       AI ASSISTANT — the corner mini + the chat
        -----------------------------------------------------
-       Part 1 is the chat itself. The assistant is NOT a
-       real AI model and never calls the internet: it
-       answers by matching the visitor's words against a
-       small list of ready-made answers written ONLY from
-       the real information on this page (Ali's services,
-       his Fiverr prices, his projects, his studies and
-       his email). Anything it does not recognise gets one
+       The chat itself. The assistant is NOT a real AI
+       model and never calls the internet: it answers by
+       matching the visitor's words against a small list
+       of ready-made answers written ONLY from the real
+       information on this page (Ali's services, his
+       Fiverr prices, his projects, his studies and his
+       email). Anything it does not recognise gets one
        polite fallback answer that points the visitor to
        Ali's email and the contact form. It cannot invent
        facts, because it can only say what is written in
        the ANSWERS list below.
 
-       Part 2 (further down) is the wandering companion:
-       on desktop the mini drifts along the right edge of
-       the page as you scroll and reacts to the cursor.
+       The mini itself lives in the bottom-right corner;
+       its gentle roaming around that corner is powered
+       by the separate cursor + companion script below
+       this one (transform-only, so it costs the page
+       nothing).
        ===================================================== */
     (function () {
       "use strict";
@@ -3504,11 +3715,9 @@
       launcher.addEventListener("click", function () { setOpen(!isOpen); });
 
       // Hovering the mini makes it wave back. The CSS pop
-      // alone was easy to miss, so the wave (the same one
-      // the wandering script uses) fires on every mouse
-      // entry — in wandering mode and as the fixed corner
-      // button alike. The class is removed when the wave
-      // ends, so the next hover waves again.
+      // alone was easy to miss, so a wave animation fires
+      // on every mouse entry. The class is removed when
+      // the wave ends, so the next hover waves again.
       launcher.addEventListener("mouseenter", function () {
         companion.classList.remove("waving");
         void companion.offsetWidth;   // restart the wave animation if it was mid-wave
@@ -3524,134 +3733,167 @@
       // visitor first opens the chat
       addMessage("Hi! I'm Ali's mini assistant. Ask me about his <strong>services</strong>, <strong>prices</strong>, his <strong>work</strong>, or how to <strong>contact</strong> him — or tap one of the quick questions below.", "assistant", true);
 
-      /* =====================================================
-         Part 2 — the wandering companion (desktop only)
-         -----------------------------------------------------
-         The mini stands at the right edge of the page and
-         travels with the visitor: the further down the page
-         they scroll, the lower it drifts. When the mouse
-         moves nearby, the mini leans and drifts toward it,
-         then settles back to the edge. Every few seconds it
-         waves. It always stays on top of the sections, so
-         the mouse can always reach it.
+      /* The mini's movement (its gentle roaming around
+         the bottom-right corner) is NOT run from here —
+         it lives in the script right below, kept separate
+         so this chat logic stays exactly as it was. */
+    })();
+  </script>
 
-         It only wanders when ALL of these are true:
-           - the visitor has a real mouse (pointer: fine)
-           - the main pointer is NOT touch (pointer: coarse
-             is off — touch screens never wander, even wide
-             tablets that also report a fine pointer)
-           - the screen is wide enough to have a spare edge
-           - the visitor has NOT asked for reduced motion
-         Otherwise the mini stays as a small fixed button in
-         the bottom-right corner (the touch styles in the
-         stylesheet pin it there, at a smaller size).
-         ===================================================== */
-      var canWander =
-        window.matchMedia("(pointer: fine)").matches &&
-        !window.matchMedia("(pointer: coarse)").matches &&
-        window.matchMedia("(min-width: 821px)").matches &&
-        !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
-        !!window.requestAnimationFrame;
+  <script>
+    /* =====================================================
+       FULL-SPEED CURSOR + MOVING ROBOT (the mini)
+       -----------------------------------------------------
+       Two jobs, both built so the page stays exactly as
+       fast as it was without them:
 
-      if (canWander) {
-        companion.classList.add("wandering");
-        var tilt = document.getElementById("chatTilt");
+       1. CUSTOM CURSOR AT FULL SPEED. A lime dot and ring
+          follow the mouse with NO trailing, NO smoothing
+          and NO easing — the old version lagged behind
+          the pointer and felt slow. Here each pointermove
+          just stores the newest x/y, and a single
+          requestAnimationFrame writes that exact position
+          as a translate3d. One frame, one transform, no
+          layout reads: the compositor does the moving.
 
-        // Where the mini is now, and where the mouse was last seen
-        var posX = window.innerWidth - 110;
-        var posY = window.innerHeight - 200;
-        var mouseX = -9999, mouseY = -9999, lastMouseMove = 0;
+       2. THE ROBOT MOVES — CHEAPLY. Every few seconds the
+          mini glides a short way around its bottom-right
+          corner and leans into the direction of travel.
+          The script only writes ONE transform per hop and
+          the CSS transition (1.6s, on the compositor)
+          does the actual gliding — there is no per-frame
+          JavaScript loop at all, so scrolling and page
+          speed are never touched. It pauses while the
+          chat is open, while the mini is hovered (so it
+          never runs away from a click), and while the
+          browser tab is hidden.
 
-        // Timer for the wave. The first wave comes soon
-        // after the page loads, so a new visitor sees
-        // straight away that the mini is alive; later
-        // waves are spaced further apart.
-        var nextWave = performance.now() + 1600;
+       Both switch off completely on touch screens, on
+       narrow windows and for reduced-motion visitors.
+       ===================================================== */
+    (function () {
+      "use strict";
 
-        window.addEventListener("mousemove", function (event) {
-          mouseX = event.clientX;
-          mouseY = event.clientY;
-          lastMouseMove = performance.now();
+      var finePointer = window.matchMedia("(pointer: fine)").matches;
+      var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!finePointer || reduceMotion) return;
+
+      /* ============ 1. THE CURSOR ============ */
+      var dot = document.getElementById("cursorDot");
+      var ring = document.getElementById("cursorRing");
+      if (dot && ring) {
+        document.documentElement.classList.add("has-cursor");
+
+        var x = -100, y = -100;      // latest pointer position
+        var rafId = null;
+        var hovering = false;        // over a link / button
+        var pressing = false;        // mouse button held down
+        var overField = false;       // over a form field (native text cursor wins there)
+
+        function render() {
+          rafId = null;
+          // translate(-50%,-50%) centres the shapes on the
+          // pointer tip; the scale is the ONLY flair, and
+          // it is applied to the same transform — the
+          // position itself is always the pointer's exact
+          // position in the same frame it moved (full speed)
+          var scale = pressing ? 0.75 : (hovering ? 1.7 : 1);
+          var pos = "translate3d(" + x + "px," + y + "px,0) translate(-50%,-50%)";
+          dot.style.transform = pos + " scale(" + (pressing ? 0.7 : 1) + ")";
+          ring.style.transform = pos + " scale(" + scale + ")";
+          var show = overField ? "0" : "1";
+          dot.style.opacity = show;
+          ring.style.opacity = show;
+        }
+        function schedule() { if (!rafId) rafId = window.requestAnimationFrame(render); }
+
+        window.addEventListener("pointermove", function (event) {
+          x = event.clientX;
+          y = event.clientY;
+          schedule();
         }, { passive: true });
 
-        // Keep a number inside a range (used for the edge
-        // band the mini is allowed to wander in)
-        function clamp(value, min, max) {
-          return Math.min(max, Math.max(min, value));
-        }
+        // Grow over anything clickable; hide over form
+        // fields so the normal text cursor can do its job
+        document.addEventListener("pointerover", function (event) {
+          var t = event.target;
+          overField = !!(t.closest && t.closest("input, textarea, select"));
+          hovering = !!(t.closest && t.closest("a, button, .chat-companion-btn, [role='button']"));
+          ring.classList.toggle("is-hover", hovering);
+          schedule();
+        }, { passive: true });
 
-        function wanderFrame(now) {
-          var vw = window.innerWidth;
-          var vh = window.innerHeight;
-          var w = companion.offsetWidth;
-          var h = companion.offsetHeight;
-
-          var targetX, targetY;
-
-          if (isOpen) {
-            // Chat open: the mini stops wandering and stands
-            // quietly at the bottom, just left of the panel
-            companion.classList.remove("behind");
-            targetX = vw - 22 - panel.offsetWidth - 16 - w;
-            targetY = vh - h - 24;
-          } else {
-            // Home base: the right edge. Scrolling moves the
-            // home spot down the screen, so the mini travels
-            // with the visitor through the page.
-            var doc = document.documentElement;
-            var maxScroll = doc.scrollHeight - vh;
-            var progress = maxScroll > 0 ? clamp(window.scrollY / maxScroll, 0, 1) : 0;
-            targetX = vw - w - 14 + Math.sin(now / 2600) * 14;
-            targetY = vh * 0.16 + progress * vh * 0.5 + Math.sin(now / 3400 + 1.3) * 16;
-
-            // Cursor reaction: if the mouse moved recently,
-            // the mini is pulled toward it — clearly, from
-            // well across the right side of the screen, but
-            // never far from the edge band, so it can never
-            // cover the middle of the page or its buttons.
-            if (now - lastMouseMove < 3000) {
-              var dx = mouseX - (posX + w / 2);
-              var dy = mouseY - (posY + h / 2);
-              var distance = Math.sqrt(dx * dx + dy * dy);
-              var pull = clamp(1 - distance / 680, 0, 1) * 0.72;
-              targetX = targetX * (1 - pull) + (mouseX - w / 2) * pull;
-              targetY = targetY * (1 - pull) + (mouseY - h / 2) * pull;
-            }
-            // The edge band: at most ~320px in from the right
-            targetX = clamp(targetX, vw - w - 320, vw - w - 6);
-            targetY = clamp(targetY, 66, vh - h - 26);
-          }
-
-          // Glide toward the target instead of jumping —
-          // taking a firm step each frame is what makes the
-          // movement feel soft and alive, and quick enough
-          // that the drift is easy to see.
-          posX += (targetX - posX) * 0.075;
-          posY += (targetY - posY) * 0.075;
-          companion.style.transform = "translate3d(" + posX.toFixed(1) + "px," + posY.toFixed(1) + "px,0)";
-
-          // Tilt: the mini leans into its movement, and
-          // leans a little extra toward a nearby cursor
-          if (tilt) {
-            var lean = clamp((targetX - posX) * 0.05, -11, 11);
-            if (now - lastMouseMove < 3000) {
-              lean += clamp((mouseX - (posX + w / 2)) * 0.012, -6, 6);
-            }
-            tilt.style.transform = "rotate(" + clamp(lean, -14, 14).toFixed(2) + "deg)";
-          }
-
-          // The occasional wave
-          if (!isOpen && now > nextWave) {
-            companion.classList.add("waving");
-            setTimeout(function () { companion.classList.remove("waving"); }, 1150);
-            nextWave = now + 6000 + Math.random() * 5000;
-          }
-
-          window.requestAnimationFrame(wanderFrame);
-        }
-
-        window.requestAnimationFrame(wanderFrame);
+        window.addEventListener("pointerdown", function () { pressing = true; schedule(); }, { passive: true });
+        window.addEventListener("pointerup", function () { pressing = false; schedule(); }, { passive: true });
+        // Pointer left the window: park the cursor off-screen
+        document.addEventListener("mouseleave", function () {
+          dot.style.opacity = "0";
+          ring.style.opacity = "0";
+        });
       }
+
+      /* ============ 2. THE ROBOT'S MOVEMENT ============ */
+      var companion = document.getElementById("chatCompanion");
+      var tilt = document.getElementById("chatTilt");
+      var launcher = document.getElementById("chatLauncher");
+      if (!companion || !launcher) return;
+      if (window.innerWidth <= 820) return;   // phones: the mini stays put, as before
+
+      // Resting spots around the home corner, as offsets
+      // from it (x = leftwards, y = upwards). Short hops
+      // only, so the mini never wanders onto page content
+      var SPOTS = [
+        { x: 0,    y: 0   },   // home
+        { x: 0,    y: -84  },  // up the right edge
+        { x: -64,  y: -128 },  // up and left
+        { x: -128, y: -36  },  // left along the bottom
+        { x: -88,  y: -88  },  // diagonal
+        { x: 0,    y: -150 },  // highest hop up the edge
+        { x: -150, y: -110 }   // furthest corner hop
+      ];
+      var current = 0;
+      var timer = null;
+      var hovered = false;
+
+      function hop() {
+        timer = null;
+        // Paused states: chat open, mini hovered, tab hidden
+        if (companion.classList.contains("is-open") || hovered || document.hidden) {
+          timer = window.setTimeout(hop, 1800);
+          return;
+        }
+        // Pick the next spot (never the same one twice)
+        var next = current;
+        while (next === current) { next = Math.floor(Math.random() * SPOTS.length); }
+        var from = SPOTS[current];
+        var to = SPOTS[next];
+        current = next;
+        companion.style.transform =
+          "translate3d(" + to.x + "px," + to.y + "px,0)";
+        // Lean a few degrees toward the direction of travel
+        if (tilt) {
+          var lean = Math.max(-7, Math.min(7, (to.x - from.x) * 0.06));
+          tilt.style.transform = "rotate(" + lean.toFixed(1) + "deg)";
+        }
+        // Rest at the new spot for a bit, then hop again.
+        // The glide itself takes 1.6s (the CSS transition);
+        // this timer is the ONLY work the movement ever does
+        timer = window.setTimeout(hop, 3400 + Math.random() * 1600);
+      }
+      timer = window.setTimeout(hop, 2600);   // first hop shortly after load
+
+      launcher.addEventListener("mouseenter", function () { hovered = true; });
+      launcher.addEventListener("mouseleave", function () { hovered = false; });
+
+      // Tab hidden: stop the timer outright (nothing to
+      // resume — visibility back on restarts the cycle)
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+          if (timer) { window.clearTimeout(timer); timer = null; }
+        } else if (!timer) {
+          timer = window.setTimeout(hop, 1200);
+        }
+      });
     })();
   </script>
 
