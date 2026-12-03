@@ -1404,14 +1404,21 @@
        adds .is-hover); while pressing, both shrink a touch */
     .cursor-ring.is-hover { border-color: rgba(205, 241, 56, 0.95); }
 
-    /* Hide the native cursor only where the custom one
-       replaces it — form fields keep their text cursor,
-       and the script hides the custom cursor over them */
-    html.has-cursor body,
-    html.has-cursor a,
-    html.has-cursor button,
-    html.has-cursor label,
-    html.has-cursor .chat-companion-btn { cursor: none; }
+    /* Hide the native cursor EVERYWHERE the custom one
+       runs, so the arrow never appears alongside the lime
+       dot and ring. (The earlier rule only named a few
+       elements — body, links, buttons — and the arrow
+       kept showing over everything else: headings, text,
+       panels, the hero.) The one exception: form fields
+       keep their normal text cursor, and the script hides
+       the custom cursor over them, so exactly one cursor
+       is visible at any moment */
+    html.has-cursor,
+    html.has-cursor *:not(input):not(textarea):not(select) { cursor: none !important; }
+
+    html.has-cursor input,
+    html.has-cursor textarea,
+    html.has-cursor select { cursor: auto; }
 
     @media (pointer: coarse) {
       .cursor-dot, .cursor-ring { display: none; }
@@ -3840,16 +3847,20 @@
       if (window.innerWidth <= 820) return;   // phones: the mini stays put, as before
 
       // Resting spots around the home corner, as offsets
-      // from it (x = leftwards, y = upwards). Short hops
-      // only, so the mini never wanders onto page content
+      // from it (x = leftwards, y = upwards). The zone is
+      // deliberately TIGHT — at most 64px left and 52px
+      // up — so the mini stays tucked into its corner and
+      // can never drift up over the hero photo, the
+      // buttons or any other page content. (An earlier,
+      // wider set of spots — up to 150px out — let it
+      // roam halfway up the screen.)
       var SPOTS = [
-        { x: 0,    y: 0   },   // home
-        { x: 0,    y: -84  },  // up the right edge
-        { x: -64,  y: -128 },  // up and left
-        { x: -128, y: -36  },  // left along the bottom
-        { x: -88,  y: -88  },  // diagonal
-        { x: 0,    y: -150 },  // highest hop up the edge
-        { x: -150, y: -110 }   // furthest corner hop
+        { x: 0,   y: 0   },   // home
+        { x: 0,   y: -40 },   // a little way up the right edge
+        { x: -36, y: -52 },   // up and left, still inside the corner
+        { x: -64, y: -14 },   // left along the bottom edge
+        { x: -28, y: -28 },   // small diagonal
+        { x: -56, y: -48 }    // the furthest hop — still corner-bound
       ];
       var current = 0;
       var timer = null;
@@ -3870,9 +3881,12 @@
         current = next;
         companion.style.transform =
           "translate3d(" + to.x + "px," + to.y + "px,0)";
-        // Lean a few degrees toward the direction of travel
+        // Lean toward the direction of travel. The hops
+        // are short now, so the lean per pixel is stronger
+        // than before — otherwise the tilt was too small
+        // to see at all
         if (tilt) {
-          var lean = Math.max(-7, Math.min(7, (to.x - from.x) * 0.06));
+          var lean = Math.max(-8, Math.min(8, (to.x - from.x) * 0.14));
           tilt.style.transform = "rotate(" + lean.toFixed(1) + "deg)";
         }
         // Rest at the new spot for a bit, then hop again.
